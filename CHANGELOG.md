@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/codenamegary/yuekbox/compare/v0.7.0...v0.7.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **server:** handle mid-bar inline key changes in instrumental scores ([#118](https://github.com/codenamegary/yuekbox/issues/118)) ([1dcad8a](https://github.com/codenamegary/yuekbox/commit/1dcad8a3ac6b684f91cab96ceebac69c1cd22dd0))
+
 ## [0.7.0](https://github.com/codenamegary/yuekbox/compare/v0.6.1...v0.7.0) (2026-10-14)
 
 
