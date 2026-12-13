@@ -25,12 +25,12 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 150
     env:
       HOME: /Users/runner
       YUEKBOX_SMOKE_PORT: "3391"
-      # The hosted macos-14 runner has 7 GiB of unified memory — under the
+      # The hosted macos-26 runner has 7 GiB of unified memory — under the
       # documented 16 GiB floor — and no room for the real weights. The
       # lowered floor lets provisioning build the real runtimes, and
       # YUEKBOX_BENCH makes the three Python helpers render the same
