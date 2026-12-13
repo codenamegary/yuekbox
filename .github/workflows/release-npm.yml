@@ -91,7 +91,7 @@ jobs:
   smoke-darwin:
     # The Apple Silicon target smokes the real tarball on a native arm64
     # runner, same as the binary channel did.
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 20
     needs: package
     steps:

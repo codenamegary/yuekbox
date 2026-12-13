@@ -56,6 +56,17 @@ const missingReferenceDetail = "reference audio is missing"
 const toErrorDetail = (value: string): string =>
   value.trim().slice(0, errorDetailLimit) || "unknown error"
 
+const failSong = async (
+  deps: SongWorkerDeps,
+  songId: string,
+  stage: "reference" | "transcribe" | "generate" | "encode",
+  detail: string,
+): Promise<void> => {
+  const normalized = toErrorDetail(detail)
+  deps.logError(`song ${songId} failed (${stage})`, normalized)
+  await deps.markSongFailed(songId, normalized)
+}
+
 /**
  * The cot level and score abc generation receives, given whether reference
  * audio exists. The transcribe stage runs here, and a failure has already
@@ -69,7 +80,7 @@ const referenceInputs = async (
 ): Promise<Result<Readonly<{ cot: SongCot; abc: string | null }>, string>> => {
   if (reference === null) return ok({ cot: "full", abc: null })
   if (reference.audioPath === null) {
-    await deps.markSongFailed(song.id, missingReferenceDetail)
+    await failSong(deps, song.id, "reference", missingReferenceDetail)
     return err(missingReferenceDetail)
   }
   await deps.markSongStage(song.id, "transcribe")
@@ -78,7 +89,7 @@ const referenceInputs = async (
     outputDir: tempDir,
   })
   if (!transcribed.ok) {
-    await deps.markSongFailed(song.id, toErrorDetail(transcribed.error.detail))
+    await failSong(deps, song.id, "transcribe", transcribed.error.detail)
     return err(transcribed.error.detail)
   }
   await deps.saveReferenceScore(song.id, transcribed.value.scoreAbc)
@@ -179,14 +190,14 @@ export const makeSongWorker = (deps: SongWorkerDeps): SongWorker => {
       await stageQueue.tail
 
       if (!generated.ok) {
-        await deps.markSongFailed(song.id, toErrorDetail(generated.error.detail))
+        await failSong(deps, song.id, "generate", generated.error.detail)
         return
       }
 
       await deps.markSongStage(song.id, "encode")
       const encoded = await deps.encodeFlacToMp3(generated.value.flacPath)
       if (!encoded.ok) {
-        await deps.markSongFailed(song.id, toErrorDetail(encoded.error.detail))
+        await failSong(deps, song.id, "encode", encoded.error.detail)
         return
       }
 
