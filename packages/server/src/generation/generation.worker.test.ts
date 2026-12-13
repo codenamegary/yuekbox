@@ -251,6 +251,7 @@ test("generate failure marks the song failed and completes nothing", async () =>
   await harness.run()
 
   expect(harness.calls).toContain("failed:CUDA out of memory")
+  expect(harness.calls).toContain(`log:song ${queuedSong.id} failed (generate):CUDA out of memory`)
   expect(harness.calls).not.toContain("complete")
   expect(harness.artifacts.completedMp3).toBeNull()
   expect(harness.calls).toContain("cleanup")
@@ -268,6 +269,7 @@ test("encode failure marks the song failed and writes nothing", async () => {
 
   expect(harness.calls).toContain("stage:encode")
   expect(harness.calls).toContain("failed:ffmpeg exited 1")
+  expect(harness.calls).toContain(`log:song ${queuedSong.id} failed (encode):ffmpeg exited 1`)
   expect(harness.artifacts.completedMp3).toBeNull()
 })
 
@@ -386,6 +388,9 @@ test("a reference file missing on disk fails the song before transcribing", asyn
   await harness.run()
 
   expect(harness.calls).toContain("failed:reference audio is missing")
+  expect(harness.calls).toContain(
+    `log:song ${queuedSong.id} failed (reference):reference audio is missing`,
+  )
   expect(harness.calls).not.toContain("transcribe")
   expect(harness.calls).not.toContain("generate:melody:abc")
   expect(harness.calls).toContain("cleanup")
@@ -407,6 +412,9 @@ test("a transcription failure marks the song failed without generating", async (
 
   expect(harness.calls).toContain("stage:transcribe")
   expect(harness.calls).toContain("failed:SheetSage2 exploded")
+  expect(harness.calls).toContain(
+    `log:song ${queuedSong.id} failed (transcribe):SheetSage2 exploded`,
+  )
   expect(harness.calls).not.toContain("generate:melody:abc")
   expect(harness.calls).not.toContain("complete")
   expect(harness.calls).toContain("cleanup")

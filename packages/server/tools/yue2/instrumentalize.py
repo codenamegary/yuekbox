@@ -1,7 +1,10 @@
 # Vendored from YuE (https://github.com/multimodal-art-projection/YuE) revision
 # 72272f907522dcca2e97c848d6c8f0d343999183, skills/yue2-music/instrumental/scripts/instrumentalize.py.
-# Apache-2.0; see the upstream LICENSE. Vendored verbatim: yuekbox owns this copy
-# and its contract. Installed flat beside compile_score.py, abc_tools.py and common.py.
+# Apache-2.0; see the upstream LICENSE. Patched by yuekbox to carry mid-bar
+# inline [K:...] changes to the next barline instead of rejecting them (SheetSage2
+# emits inline key changes, and parse_abc already resolves notes to exact MIDI
+# pitches before compile_events re-spells each bar). Installed flat beside
+# compile_score.py, abc_tools.py and common.py.
 #!/usr/bin/env python3
 """Move a native YuE2/SheetSage2 vocal melody to the instrumental voice."""
 from __future__ import annotations
@@ -77,9 +80,9 @@ def convert_score(text, *, overlap='vocal', keep_chords=True):
         merged.extend([a, pitch, b-a] for a,b in pieces)
     merged.sort()
     sections = section_starts(text, source)
-    starts = {start for start, _, _ in vocal.bars}
-    if any(when not in starts for when, _ in vocal.keys):
-        raise ValueError('An inline key change occurs inside a bar; normalize its spelling without changing pitches first')
+    # parse_abc already resolved notes to exact MIDI pitches across inline [K:...]
+    # changes; each bar takes the key active at its start, compile_events re-spells
+    # any out-of-key pitches with accidentals, and the next bar adopts the new key.
     bars = []
     for start, _, (n,d) in vocal.bars:
         key = next(key for t,key in reversed(vocal.keys) if t <= start)
